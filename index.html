@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قطار الفاتحة الذهبي - لعبة تعليمية للأطفال</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo & Amiri for Arabic aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
+            touch-action: manipulation;
+        }
+        .font-quran {
+            font-family: 'Amiri', serif;
+        }
+        .train-engine {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+        }
+        .bg-pattern {
+            background-image: radial-gradient(#38bdf8 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .pulse-audio {
+            animation: pulse-ring 2s infinite;
+        }
+        .drop-zone {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-pattern flex flex-col justify-between items-center p-2 sm:p-4 select-none">
+
+    <!-- Header Section -->
+    <header class="w-full max-w-4xl bg-white/90 backdrop-blur-sm rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-400 mb-3 flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 sm:w-14 sm:h-14 bg-amber-400 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-white shadow-inner animate-bounce-slow">
+                🚂
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-2xl font-extrabold text-amber-800">قطار الفاتحة الذهبي</h1>
+                <p class="text-xs sm:text-sm text-sky-700 font-bold">رحلة إيمانية ممتعة في سورة الفاتحة</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- WhatsApp Share Button -->
+            <button onclick="shareOnWhatsApp()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl flex items-center gap-2 shadow-md transition-all active:scale-95 border-b-2 border-emerald-700">
+                <i class="fa-brands fa-whatsapp text-lg sm:text-xl"></i>
+                <span class="hidden sm:inline">مشاركة اللعبة</span>
+            </button>
+
+            <!-- Star Tracker -->
+            <div class="flex items-center gap-1 sm:gap-2 bg-amber-50 px-3 py-1.5 rounded-2xl border-2 border-amber-200">
+                <span id="star1" class="text-2xl sm:text-3xl text-gray-300 transition-all duration-300">⭐</span>
+                <span id="star2" class="text-2xl sm:text-3xl text-gray-300 transition-all duration-300">⭐</span>
+                <span id="star3" class="text-2xl sm:text-3xl text-gray-300 transition-all duration-300">⭐</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main id="game-container" class="w-full max-w-4xl bg-white rounded-3xl p-3 sm:p-6 shadow-2xl border-4 border-sky-300 flex-grow flex flex-col justify-center items-center relative overflow-hidden min-h-[500px]">
+
+        <!-- ================= START SCREEN (WITH AUDIO) ================= -->
+        <div id="screen-start" class="text-center flex flex-col items-center justify-center py-4 gap-4 w-full">
+            <div class="relative">
+                <div class="text-6xl sm:text-7xl mb-1">🚂✨</div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-800">أهلاً بك يا بطل في قطار الفاتحة!</h2>
+            
+            <!-- Audio Recitation Box -->
+            <div class="w-full max-w-lg bg-amber-50 border-4 border-amber-300 rounded-3xl p-4 shadow-md flex flex-col items-center gap-3">
+                <div class="flex items-center gap-2 text-amber-900 font-extrabold text-sm sm:text-base">
+                    <i class="fa-solid fa-volume-high text-amber-600 text-lg"></i>
+                    <span>استمع إلى تلاوة سورة الفاتحة بصوت الشيخ محمود خليل الحصري</span>
+                </div>
+
+                <!-- Reciter Info & Play Button -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full my-1">
+                    <button id="btn-play-recitation" onclick="toggleRecitation()" class="w-16 h-16 bg-amber-500 hover:bg-amber-600 text-white rounded-full flex items-center justify-center text-2xl shadow-lg transition-all transform hover:scale-105 active:scale-95 border-2 border-amber-600 pulse-audio">
+                        <i id="play-icon" class="fa-solid fa-play mr-1"></i>
+                    </button>
+                    <div class="text-center sm:text-right">
+                        <p class="font-bold text-gray-700 text-xs">القارئ: <span class="text-amber-800 font-black">الشيخ محمود خليل الحصري</span></p>
+                        <p class="text-xs text-gray-500 mt-1">أنصت جيداً واستمع بقلبك للقرآن الكريم ❤️</p>
+                    </div>
+                </div>
+
+                <!-- Full Surah Display Box -->
+                <div class="w-full bg-white rounded-2xl p-3 border border-amber-200 text-center font-quran text-lg sm:text-xl font-bold leading-loose text-amber-950 shadow-inner max-h-36 overflow-y-auto">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾
+                </div>
+            </div>
+
+            <!-- Hidden HTML5 Audio Element (Recitation by El-Hosary) -->
+            <audio id="quran-audio" src="https://server13.mp3quran.net/husr/001.mp3" preload="auto"></audio>
+
+            <button onclick="startGame()" class="bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-extrabold text-lg sm:text-xl px-10 py-3.5 rounded-full shadow-lg transform hover:scale-105 transition-all flex items-center gap-3 border-b-4 border-teal-700 mt-2">
+                <i class="fa-solid fa-play"></i> ابدأ التحديات واللعب الآن!
+            </button>
+        </div>
+
+        <!-- ================= STAGE 1: ORDERING THE VERSES ================= -->
+        <div id="screen-stage1" class="hidden w-full flex flex-col justify-between h-full gap-3">
+            
+            <!-- Top Header & Action Row -->
+            <div class="bg-amber-100 border-2 border-amber-300 p-2.5 sm:p-3 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-2 shadow-xs">
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-500 text-white text-xs px-3 py-1 rounded-full font-bold whitespace-nowrap">تحدي الترتيب</span>
+                    <span class="font-extrabold text-amber-900 text-xs sm:text-base">المرحلة 1: رتّب آيات السورة لتركيب القطار 🧩</span>
+                </div>
+                <!-- Prominent Top Check Button -->
+                <button onclick="checkStage1()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm sm:text-base px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 border-b-4 border-emerald-700 active:translate-y-0.5">
+                    <span>تحقق من الترتيب</span>
+                    <span class="text-lg">🚀</span>
+                </button>
+            </div>
+
+            <!-- Train Track Container -->
+            <div id="train-track" class="flex flex-col gap-2 overflow-x-auto p-2 bg-sky-50 rounded-2xl border-2 border-dashed border-sky-300 max-h-[260px] sm:max-h-[300px]">
+                <!-- Engine -->
+                <div class="flex items-center gap-2">
+                    <div class="train-engine text-white p-2.5 rounded-2xl flex items-center justify-center min-w-[70px] shadow-md border-2 border-amber-600">
+                        <span class="text-2xl sm:text-3xl">🚂</span>
+                    </div>
+                    <div class="text-xs font-bold text-sky-600">بداية القطار</div>
+                </div>
+
+                <!-- 7 Slots for Verses -->
+                <div id="slots-container" class="grid grid-cols-1 gap-2">
+                    <!-- Dynamic slots injected by JS -->
+                </div>
+            </div>
+
+            <!-- Draggable / Selectable Verses Pool -->
+            <div class="flex flex-col gap-1">
+                <p class="text-xs font-black text-gray-500 mr-1">اضغط على الآية ثم اضغط المكان المناسب بالقطار:</p>
+                <div id="verses-pool" class="flex flex-wrap gap-2 justify-center p-2.5 bg-white rounded-2xl border-2 border-gray-200">
+                    <!-- Dynamic cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Bottom Check Button (For Easy Reach on Mobile Scroll) -->
+            <button id="btn-check-stage1" onclick="checkStage1()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base py-3 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 border-b-4 border-emerald-700">
+                <span>تحقق من الترتيب الآن 🚀</span>
+            </button>
+        </div>
+
+        <!-- ================= STAGE 2: MATCHING MEANINGS ================= -->
+        <div id="screen-stage2" class="hidden w-full flex flex-col justify-between h-full gap-4">
+            <div class="bg-purple-100 border-2 border-purple-300 p-3 rounded-2xl flex items-center justify-between">
+                <span class="font-extrabold text-purple-900 text-sm sm:text-base">المرحلة 2: صل الكلمة بالمعنى المناسب لها 🗝️</span>
+                <span class="bg-purple-500 text-white text-xs px-3 py-1 rounded-full font-bold">تحدي الفهم</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-auto">
+                <!-- Words Side -->
+                <div class="flex flex-col gap-3">
+                    <h3 class="text-center font-extrabold text-purple-800 text-sm">الكلمات من السورة</h3>
+                    <div id="words-container" class="flex flex-col gap-2"></div>
+                </div>
+                <!-- Meanings Side -->
+                <div class="flex flex-col gap-3">
+                    <h3 class="text-center font-extrabold text-teal-800 text-sm">المعنى والمفهوم</h3>
+                    <div id="meanings-container" class="flex flex-col gap-2"></div>
+                </div>
+            </div>
+
+            <button id="btn-check-stage2" onclick="checkStage2()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-lg py-3 rounded-2xl shadow-md transition-all border-b-4 border-purple-800">
+                التالي ➡️
+            </button>
+        </div>
+
+        <!-- ================= STAGE 3: QUICK QUIZ ================= -->
+        <div id="screen-stage3" class="hidden w-full flex flex-col justify-between h-full gap-4">
+            <div class="bg-rose-100 border-2 border-rose-300 p-3 rounded-2xl flex items-center justify-between">
+                <span class="font-extrabold text-rose-900 text-sm sm:text-base">المرحلة 3: صندوق الأسئلة السريعة 🎁</span>
+                <span class="bg-rose-500 text-white text-xs px-3 py-1 rounded-full font-bold">تحدي الأبطال</span>
+            </div>
+
+            <div id="quiz-box" class="flex flex-col items-center justify-center my-auto gap-4 sm:gap-6 bg-rose-50 p-4 sm:p-6 rounded-3xl border-2 border-rose-200">
+                <!-- Progress Bar -->
+                <div class="w-full bg-rose-200 rounded-full h-3 overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-rose-500 h-full transition-all duration-300 w-0"></div>
+                </div>
+
+                <div id="quiz-question-num" class="bg-rose-500 text-white font-bold text-xs px-4 py-1 rounded-full">السؤال 1 من 10</div>
+                <h3 id="quiz-question-text" class="text-lg sm:text-2xl font-black text-gray-800 text-center leading-relaxed"></h3>
+
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
+                    <!-- Dynamic Options -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VICTORY SCREEN ================= -->
+        <div id="screen-victory" class="hidden text-center flex flex-col items-center justify-center py-4 gap-4 w-full">
+            <div class="text-7xl animate-bounce">🏆</div>
+            <h2 class="text-3xl font-black text-amber-600">مبارك يا بطل! 🎉</h2>
+            <p class="text-lg text-gray-700 font-extrabold">لقد أتممت جميع التحديات الـ 10 بنجاح وأصبحت رسمياً:</p>
+            
+            <!-- Badge / Certificate Card -->
+            <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-4 border-amber-400 p-6 rounded-3xl shadow-xl max-w-md w-full relative">
+                <div class="text-5xl mb-2">⭐ 🚂 ⭐</div>
+                <h3 class="text-2xl font-black text-amber-900 mb-1">وسام قائد القطار الذهبي</h3>
+                <p class="text-sm text-amber-700 font-bold mb-4">تقديراً لحفظك وفهمك المتميز لسورة الفاتحة المباركة وإجابة جميع الأسئلة</p>
+                <div class="inline-block bg-amber-500 text-white font-black text-sm px-4 py-1.5 rounded-full shadow">
+                    بطل سورة الفاتحة
+                </div>
+            </div>
+
+            <!-- Action Buttons Row -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-md mt-2">
+                <button onclick="shareOnWhatsApp()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base py-3 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 border-b-4 border-emerald-700">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <span>شارك النتيجة على واتساب</span>
+                </button>
+
+                <button onclick="resetGame()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base py-3 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 border-b-4 border-sky-700">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>اللعب من جديد</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Feedback Alert Overlay -->
+        <div id="feedback-modal" class="hidden absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl flex flex-col items-center gap-4 transform border-4 border-amber-400">
+                <div id="feedback-icon" class="text-6xl"></div>
+                <h3 id="feedback-title" class="text-2xl font-black"></h3>
+                <p id="feedback-msg" class="text-gray-600 font-bold text-sm"></p>
+                <button onclick="closeFeedback()" class="bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-2 rounded-full w-full shadow">
+                    متابعة
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-3 text-center text-xs font-bold text-sky-800 opacity-80">
+        لعبة تعليمية للأطفال • سورة الفاتحة المباركة
+    </footer>
+
+    <!-- Game Logic JavaScript -->
+    <script>
+        // Data Structure for the Verses
+        const VERSES = [
+            { id: 1, text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" },
+            { id: 2, text: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ" },
+            { id: 3, text: "الرَّحْمَٰنِ الرَّحِيمِ" },
+            { id: 4, text: "مَالِكِ يَوْمِ الدِّينِ" },
+            { id: 5, text: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ" },
+            { id: 6, text: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ" },
+            { id: 7, text: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ" }
+        ];
+
+        // Data Structure for Meanings (Stage 2)
+        const MEANINGS = [
+            { id: 1, word: "الْحَمْدُ لِلَّهِ", meaning: "🤲 نشكر الله على كل النعم والخيرات" },
+            { id: 2, word: "الرَّحْمَٰنِ الرَّحِيمِ", meaning: "❤️ الله يحبنا ورحيم بنا ويتقبل منا" },
+            { id: 3, word: "مَالِكِ يَوْمِ الدِّينِ", meaning: "⚖️ الله وحده ملك وحاكم يوم القيامة" },
+            { id: 4, word: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", meaning: "🛣️ يا رب اهدنا ودلنا للطريق الصحيح والخير" }
+        ];
+
+        // Extended Quiz Questions List (10 Questions)
+        const QUIZ = [
+            {
+                q: "كم عدد آيات سورة الفاتحة؟",
+                options: ["5 آيات", "7 آيات", "10 آيات"],
+                correct: 1
+            },
+            {
+                q: "ما هو الاسم الآخر الشهير لسورة الفاتحة؟",
+                options: ["أم الكتاب", "سورة الصلاة", "السبع الطوال"],
+                correct: 0
+            },
+            {
+                q: "في أي جزء من الصلاة نقرأ سورة الفاتحة؟",
+                options: ["في الركعة الأولى فقط", "في السجود فقط", "في كل ركعة من الصلاة"],
+                correct: 2
+            },
+            {
+                q: "ما معنى اسم الله (الرَّحْمَٰنِ الرَّحِيمِ)؟",
+                options: ["عظيم الرحمة بخلقه جميعاً", "القوي المتكبر", "الخالق لكل شيء"],
+                correct: 0
+            },
+            {
+                q: "ما معنى كلمة (الْعَالَمِينَ) في آية (الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ)؟",
+                options: ["الناس فقط", "كل المخلوقات من إنس وجن وحيوانات وطبيعة", "الطقس والمناخ"],
+                correct: 1
+            },
+            {
+                q: "بأي آية كريمة تبدأ سورة الفاتحة؟",
+                options: ["الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "مَالِكِ يَوْمِ الدِّينِ"],
+                correct: 1
+            },
+            {
+                q: "ماذا ندعو الله عندما نقرأ (اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ)؟",
+                options: ["أن يعطينا المال", "أن يهدين ويدلنا لطريق الخير والعمل الصالح", "أن يجعلنا ننام جيدا"],
+                correct: 1
+            },
+            {
+                q: "سورة الفاتحة هي أول سورة في ترتيب:",
+                options: ["المصحف الشريف", "جزء عم", "الأحاديث النبوية"],
+                correct: 0
+            },
+            {
+                q: "هل تصح وتكتمل الصلاة بدون قراءة سورة الفاتحة؟",
+                options: ["نعم تصح", "لا، الفاتحة ركن أساسي في الصلاة", "أحياناً فقط"],
+                correct: 1
+            },
+            {
+                q: "ما هي السورة الأكثر تكراراً في يومنا وليلتنا في كل صلاة؟",
+                options: ["سورة الإخلاص", "سورة الفلق", "سورة الفاتحة"],
+                correct: 2
+            }
+        ];
+
+        // Game State Variables
+        let currentStage = 0;
+        let selectedVerseCard = null;
+        let stage1Slots = Array(7).fill(null);
+        
+        let selectedWordId = null;
+        let selectedMeaningId = null;
+        let matchedPairs = [];
+
+        let currentQuizIndex = 0;
+
+        // WhatsApp Share Function
+        function shareOnWhatsApp() {
+            playAudio('click');
+            const pageUrl = window.location.href;
+            const message = `🚂 لعبة قطار الفاتحة الذهبي للأطفال 🌟\n\nلعبة تعليمية وتفاعلية ممتعة لحفظ وفهم معاني سورة الفاتحة الكريمة مع الاستماع للشيخ الحصري!\n\nجرب اللعبة الآن عبر الرابط التالي:\n${pageUrl}`;
+            
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Audio Recitation Handling
+        function toggleRecitation() {
+            const audio = document.getElementById('quran-audio');
+            const icon = document.getElementById('play-icon');
+            const btn = document.getElementById('btn-play-recitation');
+
+            if (audio.paused) {
+                audio.play();
+                icon.className = "fa-solid fa-pause";
+                btn.classList.add('bg-amber-600');
+            } else {
+                audio.pause();
+                icon.className = "fa-solid fa-play mr-1";
+                btn.classList.remove('bg-amber-600');
+            }
+        }
+
+        // Sound Effects (Web Audio API Synthesizer)
+        function playAudio(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'success') {
+                    osc.frequency.setValueAtTime(440, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'click') {
+                    osc.frequency.setValueAtTime(300, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.1);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(120, ctx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.2);
+                }
+            } catch (e) {
+                // Audio Context fallback if blocked
+            }
+        }
+
+        // --- Navigation Functions ---
+        function startGame() {
+            // Pause recitation audio if playing
+            const recitationAudio = document.getElementById('quran-audio');
+            if (recitationAudio && !recitationAudio.paused) {
+                recitationAudio.pause();
+            }
+
+            playAudio('click');
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-stage1').classList.remove('hidden');
+            currentStage = 1;
+            initStage1();
+        }
+
+        function awardStar(starNum) {
+            const star = document.getElementById(`star${starNum}`);
+            star.classList.remove('text-gray-300');
+            star.classList.add('text-amber-400', 'scale-125');
+        }
+
+        function showFeedback(success, title, msg, callback) {
+            playAudio(success ? 'success' : 'error');
+            const modal = document.getElementById('feedback-modal');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-msg');
+
+            icon.innerText = success ? '🎉' : '💡';
+            titleEl.innerText = title;
+            titleEl.className = `text-2xl font-black ${success ? 'text-emerald-600' : 'text-amber-600'}`;
+            msgEl.innerText = msg;
+
+            modal.classList.remove('hidden');
+            window.feedbackCallback = callback;
+        }
+
+        function closeFeedback() {
+            playAudio('click');
+            document.getElementById('feedback-modal').classList.add('hidden');
+            if (window.feedbackCallback) {
+                window.feedbackCallback();
+                window.feedbackCallback = null;
+            }
+        }
+
+        // ================= STAGE 1 LOGIC =================
+        function initStage1() {
+            stage1Slots = Array(7).fill(null);
+            selectedVerseCard = null;
+
+            // Render Slots
+            const slotsContainer = document.getElementById('slots-container');
+            slotsContainer.innerHTML = '';
+
+            VERSES.forEach((_, idx) => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = `drop-zone flex items-center bg-white border-2 border-dashed border-sky-300 rounded-xl p-2 min-h-[44px] cursor-pointer hover:border-amber-400`;
+                slotDiv.dataset.slotIdx = idx;
+                slotDiv.onclick = () => handleSlotClick(idx);
+
+                slotDiv.innerHTML = `
+                    <span class="w-6 h-6 bg-amber-400 text-white rounded-full flex items-center justify-center font-bold text-xs ml-2">${idx + 1}</span>
+                    <span id="slot-text-${idx}" class="font-quran text-sm sm:text-base font-bold text-gray-700 flex-grow text-center">اضغط لوضع العربة هنا</span>
+                `;
+                slotsContainer.appendChild(slotDiv);
+            });
+
+            // Render Verses Pool (Shuffled)
+            renderVersesPool();
+        }
+
+        function renderVersesPool() {
+            const poolContainer = document.getElementById('verses-pool');
+            poolContainer.innerHTML = '';
+
+            // Shuffle array
+            const shuffled = [...VERSES].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(verse => {
+                // If not already placed in a slot
+                if (!stage1Slots.includes(verse.id)) {
+                    const card = document.createElement('button');
+                    card.className = `bg-amber-100 hover:bg-amber-200 border-2 ${selectedVerseCard === verse.id ? 'border-amber-600 scale-105 bg-amber-300' : 'border-amber-300'} px-3 py-1.5 rounded-xl font-quran text-xs sm:text-sm font-bold text-gray-800 transition-all shadow-xs`;
+                    card.innerText = verse.text;
+                    card.onclick = () => selectVerseCard(verse.id);
+                    poolContainer.appendChild(card);
+                }
+            });
+        }
+
+        function selectVerseCard(verseId) {
+            playAudio('click');
+            if (selectedVerseCard === verseId) {
+                selectedVerseCard = null;
+            } else {
+                selectedVerseCard = verseId;
+            }
+            renderVersesPool();
+        }
+
+        function handleSlotClick(slotIdx) {
+            playAudio('click');
+            if (selectedVerseCard !== null) {
+                // Remove if this verse is placed elsewhere
+                const existingIdx = stage1Slots.indexOf(selectedVerseCard);
+                if (existingIdx !== -1) {
+                    stage1Slots[existingIdx] = null;
+                }
+
+                stage1Slots[slotIdx] = selectedVerseCard;
+                selectedVerseCard = null;
+            } else {
+                // If clicking an occupied slot without selecting a card, clear slot
+                stage1Slots[slotIdx] = null;
+            }
+
+            updateStage1UI();
+        }
+
+        function updateStage1UI() {
+            stage1Slots.forEach((verseId, idx) => {
+                const textSpan = document.getElementById(`slot-text-${idx}`);
+                if (verseId !== null) {
+                    const verseObj = VERSES.find(v => v.id === verseId);
+                    textSpan.innerText = verseObj.text;
+                    textSpan.className = "font-quran text-sm sm:text-base font-bold text-amber-900 flex-grow text-center bg-amber-50 rounded-lg py-0.5 border border-amber-200";
+                } else {
+                    textSpan.innerText = "اضغط لوضع العربة هنا";
+                    textSpan.className = "font-quran text-xs sm:text-sm font-bold text-gray-400 flex-grow text-center";
+                }
+            });
+
+            renderVersesPool();
+        }
+
+        function checkStage1() {
+            // Check if any slots are empty
+            if (stage1Slots.includes(null)) {
+                showFeedback(false, "تنبيه 💡", "يرجى ملء جميع عربات القطار بالآيات السبع أولاً!");
+                return;
+            }
+
+            // Verify if all slots are correct
+            const isCorrect = stage1Slots.every((id, idx) => id === idx + 1);
+
+            if (isCorrect) {
+                awardStar(1);
+                showFeedback(true, "ممتاز جداً! 🌟", "لقد قمت بتركيب عربات قطار الفاتحة بالترتيب الصحيح!", () => {
+                    document.getElementById('screen-stage1').classList.add('hidden');
+                    document.getElementById('screen-stage2').classList.remove('hidden');
+                    currentStage = 2;
+                    initStage2();
+                });
+            } else {
+                showFeedback(false, "حاول مرة أخرى 🚂", "تحقق من ترتيب الآيات الكريمة جيداً، واجعل الفاتحة تبدأ بالبسملة!");
+            }
+        }
+
+        // ================= STAGE 2 LOGIC =================
+        function initStage2() {
+            selectedWordId = null;
+            selectedMeaningId = null;
+            matchedPairs = [];
+
+            renderStage2();
+        }
+
+        function renderStage2() {
+            const wordsContainer = document.getElementById('words-container');
+            const meaningsContainer = document.getElementById('meanings-container');
+
+            wordsContainer.innerHTML = '';
+            meaningsContainer.innerHTML = '';
+
+            // Shuffle meanings once
+            const shuffledMeanings = [...MEANINGS].sort(() => 0.5 - Math.random());
+
+            MEANINGS.forEach(item => {
+                const isMatched = matchedPairs.includes(item.id);
+
+                // Word Button
+                const wBtn = document.createElement('button');
+                wBtn.className = `p-3 rounded-2xl border-2 font-bold text-sm sm:text-base transition-all ${
+                    isMatched 
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-800 opacity-60 cursor-default' 
+                    : selectedWordId === item.id 
+                    ? 'bg-purple-200 border-purple-600 text-purple-900 scale-105 shadow' 
+                    : 'bg-white border-purple-200 text-purple-900 hover:bg-purple-50'
+                }`;
+                wBtn.innerHTML = `${item.word} ${isMatched ? '✅' : ''}`;
+                if (!isMatched) wBtn.onclick = () => selectWord(item.id);
+                wordsContainer.appendChild(wBtn);
+            });
+
+            shuffledMeanings.forEach(item => {
+                const isMatched = matchedPairs.includes(item.id);
+
+                // Meaning Button
+                const mBtn = document.createElement('button');
+                mBtn.className = `p-3 rounded-2xl border-2 font-bold text-xs sm:text-sm text-right transition-all ${
+                    isMatched 
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-800 opacity-60 cursor-default' 
+                    : selectedMeaningId === item.id 
+                    ? 'bg-teal-200 border-teal-600 text-teal-900 scale-105 shadow' 
+                    : 'bg-white border-teal-200 text-teal-900 hover:bg-teal-50'
+                }`;
+                mBtn.innerHTML = `${item.meaning} ${isMatched ? '✅' : ''}`;
+                if (!isMatched) mBtn.onclick = () => selectMeaning(item.id);
+                meaningsContainer.appendChild(mBtn);
+            });
+        }
+
+        function selectWord(id) {
+            playAudio('click');
+            selectedWordId = id;
+            checkStage2Match();
+            renderStage2();
+        }
+
+        function selectMeaning(id) {
+            playAudio('click');
+            selectedMeaningId = id;
+            checkStage2Match();
+            renderStage2();
+        }
+
+        function checkStage2Match() {
+            if (selectedWordId && selectedMeaningId) {
+                if (selectedWordId === selectedMeaningId) {
+                    playAudio('success');
+                    matchedPairs.push(selectedWordId);
+                    selectedWordId = null;
+                    selectedMeaningId = null;
+
+                    if (matchedPairs.length === MEANINGS.length) {
+                        setTimeout(() => {
+                            awardStar(2);
+                            showFeedback(true, "أحسنت يا بطل! ❤️", "لقد تعرفت على المعاني الرائعة لسورة الفاتحة!", () => {
+                                document.getElementById('screen-stage2').classList.add('hidden');
+                                document.getElementById('screen-stage3').classList.remove('hidden');
+                                currentStage = 3;
+                                initStage3();
+                            });
+                        }, 500);
+                    }
+                } else {
+                    playAudio('error');
+                    selectedWordId = null;
+                    selectedMeaningId = null;
+                }
+            }
+        }
+
+        function checkStage2() {
+            if (matchedPairs.length < MEANINGS.length) {
+                showFeedback(false, "تنبيه 💡", "قم بربط جميع الكلمات بمعانيها الصحيحة أولاً!");
+            }
+        }
+
+        // ================= STAGE 3 LOGIC =================
+        function initStage3() {
+            currentQuizIndex = 0;
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const qObj = QUIZ[currentQuizIndex];
+            
+            // Progress percentage & bar update
+            const progressPercent = ((currentQuizIndex + 1) / QUIZ.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('quiz-question-num').innerText = `السؤال ${currentQuizIndex + 1} من ${QUIZ.length}`;
+            document.getElementById('quiz-question-text').innerText = qObj.q;
+
+            const optsContainer = document.getElementById('quiz-options');
+            optsContainer.innerHTML = '';
+
+            qObj.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = `bg-white hover:bg-rose-100 border-2 border-rose-300 font-bold text-sm sm:text-base py-3 px-4 rounded-2xl text-gray-800 transition-all text-center shadow-xs hover:border-rose-500`;
+                btn.innerText = optText;
+                btn.onclick = () => handleQuizAnswer(optIdx);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            const qObj = QUIZ[currentQuizIndex];
+
+            if (selectedIdx === qObj.correct) {
+                playAudio('success');
+                if (currentQuizIndex + 1 < QUIZ.length) {
+                    currentQuizIndex++;
+                    renderQuiz();
+                } else {
+                    // Quiz Completed
+                    awardStar(3);
+                    showFeedback(true, "إجابة رائعة! 🎉", "لقد أجبت على جميع الأسئلة العشرة واستحققت النجمة الثالثة!", () => {
+                        document.getElementById('screen-stage3').classList.add('hidden');
+                        document.getElementById('screen-victory').classList.remove('hidden');
+                    });
+                }
+            } else {
+                playAudio('error');
+                showFeedback(false, "إجابة خاطئة 😅", "حاول مجدداً واختر الإجابة الصحيحة يا بطل!");
+            }
+        }
+
+        // Reset All Game Logic
+        function resetGame() {
+            playAudio('click');
+            currentStage = 0;
+            
+            // Pause Recitation
+            const audio = document.getElementById('quran-audio');
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+            const icon = document.getElementById('play-icon');
+            if (icon) icon.className = "fa-solid fa-play mr-1";
+
+            // Reset Stars
+            [1, 2, 3].forEach(i => {
+                const star = document.getElementById(`star${i}`);
+                star.className = "text-2xl sm:text-3xl text-gray-300 transition-all duration-300";
+            });
+
+            // Hide Screens
+            document.getElementById('screen-victory').classList.add('hidden');
+            document.getElementById('screen-stage1').classList.add('hidden');
+            document.getElementById('screen-stage2').classList.add('hidden');
+            document.getElementById('screen-stage3').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
